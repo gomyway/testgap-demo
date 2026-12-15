@@ -12,7 +12,7 @@ export function cartTotal(items: readonly CartItem[]): number {
 }
 
 export function applyDiscount(total: number, percent: number): number {
-  if (percent < 0 || percent > 100) {
+  if (percent < 0 || percent > 100 || !Number.isFinite(percent)) {
     throw new RangeError(`discount out of range: ${percent}`);
   }
   const discounted = total * (1 - percent / 100);

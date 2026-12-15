@@ -26,4 +26,8 @@ describe("applyDiscount", () => {
   it("rejects out-of-range percentages", () => {
     expect(() => applyDiscount(10, 150)).toThrow(RangeError);
   });
+
+  it("rejects a non-finite percentage", () => {
+    expect(() => applyDiscount(10, Number.NaN)).toThrow(RangeError);
+  });
 });

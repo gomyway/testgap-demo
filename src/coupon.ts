@@ -4,7 +4,7 @@ export interface Coupon {
 }
 
 export function couponPercent(coupon: Coupon): number {
-  return coupon.percent;
+  return Math.round(coupon.percent);
 }
 
 export function parseCoupon(raw: string): Coupon | null {

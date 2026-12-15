@@ -5,6 +5,10 @@ describe("couponPercent", () => {
   it("returns the stored percentage", () => {
     expect(couponPercent({ code: "SAVE", percent: 20 })).toBe(20);
   });
+
+  it("rounds to a whole percent", () => {
+    expect(couponPercent({ code: "SAVE", percent: 20.4 })).toBe(20);
+  });
 });
 
 describe("parseCoupon", () => {

@@ -18,3 +18,11 @@ export function applyDiscount(total: number, percent: number): number {
   const discounted = total * (1 - percent / 100);
   return Math.round(discounted * 100) / 100;
 }
+
+export function formatPrice(amount: number): string {
+  return `$${amount.toFixed(2)}`;
+}
+
+export function percentOf(amount: number, percent: number): number {
+  return (amount * percent) / 100;
+}

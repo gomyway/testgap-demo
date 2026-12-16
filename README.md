@@ -19,8 +19,8 @@ The demo shows TestGap on three pull request branches of the demo repository:
 
 ## Workflow
 
-`.github/workflows/testgap.yml` runs on `workflow_dispatch` with a single `pr`
-input. It:
+`.github/workflows/testgap.yml` runs on `workflow_dispatch` with a `pr` input
+and a boolean `live` input (default `false`). It:
 
 1. checks out the workflow revision without persisting credentials;
 2. reads that pull request's `baseRefOid`, `headRefOid` and `headRefName` from
@@ -29,11 +29,21 @@ input. It:
    before any PR code is checked out;
 4. checks out the PR head, again without persisted credentials;
 5. runs the trusted published action (`gomyway/testgap@public-main`) with the
-   validated number, SHAs and the preserved mock file.
+   validated number, SHAs and — when `live` is `false` — the preserved mock
+   file.
 
-Demo runs are mock-backed: the action receives a placeholder key input and the
-canned responses, so no inference call is made. Untrusted PR code is still
-executed only inside the action's isolation sandbox.
+With `live` false (the default) the run is mock-backed exactly as before: the
+action receives a placeholder key input and the canned responses, so no
+inference call is made, and the comment stays labelled `(mocked)`.
+
+With `live` true the run uses the real model: the TestGap action step — and
+only that step — receives `fireworks-api-key` from the repository's
+`FIREWORKS_API_KEY` secret (never an environment block, and never printed),
+the model is left on auto (the action's pinned default), and no mock responses
+are passed, so the comment states the model the provider reported. The secret
+must exist in the repository's Actions settings before a live run. Untrusted
+PR code is still executed only inside the action's isolation sandbox in both
+modes.
 
 ## Running locally (mock only)
 

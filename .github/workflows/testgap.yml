@@ -6,6 +6,10 @@ on:
       pr:
         description: Pull request number to analyse
         required: true
+      live:
+        description: Run with the real model (requires the FIREWORKS_API_KEY secret) instead of mock responses
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -65,8 +69,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # The trusted published action; never a copy from the pull request.
-      # Demo runs are mock-backed, so the key input is a placeholder.
+      # Mock run (default): the key input is a placeholder and the canned
+      # responses are used, so no inference call is made.
       - uses: gomyway/testgap@public-main
+        if: ${{ inputs.live != true }}
         with:
           fireworks-api-key: dummy-not-used-for-mock-runs
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -74,3 +80,15 @@ jobs:
           base-sha: ${{ steps.pr.outputs.base }}
           head-sha: ${{ steps.pr.outputs.head }}
           mock-responses: ${{ steps.pr.outputs.mock }}
+      # Live run: the only step that receives the provider key, from the
+      # FIREWORKS_API_KEY secret. The model is left on auto (the action's
+      # pinned default) and no mock responses are passed, so the comment
+      # states the model the provider reported.
+      - uses: gomyway/testgap@public-main
+        if: ${{ inputs.live == true }}
+        with:
+          fireworks-api-key: ${{ secrets.FIREWORKS_API_KEY }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ inputs.pr }}
+          base-sha: ${{ steps.pr.outputs.base }}
+          head-sha: ${{ steps.pr.outputs.head }}

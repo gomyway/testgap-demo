@@ -10,6 +10,10 @@ on:
         description: Run with the real model (requires the FIREWORKS_API_KEY secret) instead of mock responses
         type: boolean
         default: false
+      model:
+        description: Open-weight model id used when live is true
+        type: string
+        default: accounts/fireworks/models/glm-5p3
 
 permissions:
   contents: read
@@ -81,14 +85,15 @@ jobs:
           head-sha: ${{ steps.pr.outputs.head }}
           mock-responses: ${{ steps.pr.outputs.mock }}
       # Live run: the only step that receives the provider key, from the
-      # FIREWORKS_API_KEY secret. The model is left on auto (the action's
-      # pinned default) and no mock responses are passed, so the comment
+      # FIREWORKS_API_KEY secret. The model is passed explicitly from the
+      # dispatch input and no mock responses are passed, so the comment
       # states the model the provider reported.
       - uses: gomyway/testgap@public-main
         if: ${{ inputs.live == true }}
         with:
           fireworks-api-key: ${{ secrets.FIREWORKS_API_KEY }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          model: ${{ inputs.model }}
           pr-number: ${{ inputs.pr }}
           base-sha: ${{ steps.pr.outputs.base }}
           head-sha: ${{ steps.pr.outputs.head }}
